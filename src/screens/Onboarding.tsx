@@ -496,7 +496,7 @@ export function Onboarding({ onClose }: { onClose?: () => void }) {
   const known = !!viewer && !meOpen && !meErr.name && !meErr.email && !meErr.team;
   const fileGoals = d.fileTables?.goals?.length ?? 0;
   const startOpt = (id: SetupStart, title: string, line: ReactNode) => (
-    <button type="button" role="radio" className="opt" aria-checked={start === id} onClick={() => { setTried(false); set({ template: id }); }}><span>{title}</span><span className="hint">{line}</span></button>
+    <button type="button" role="radio" className="opt opt-stacked" aria-checked={start === id} onClick={() => { setTried(false); set({ template: id }); }}><span>{title}</span><span className="hint">{line}</span></button>
   );
   const change = (s: SetupStep, what: string) => <button type="button" className="linkish small tap-44" aria-label={`Change ${what}`} onClick={() => go(s, 'check')}>Change</button>;
   const changeHow = <button type="button" className="linkish small tap-44" aria-label="Change how you’ll work" onClick={() => setHowOpen(true)}>Change</button>;
