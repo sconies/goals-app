@@ -242,6 +242,11 @@
 .focus-onboard .optlist .opt[role="radio"] > .hint { text-align: right; }
 .focus-onboard .optlist .opt[role="radio"][aria-checked="true"] { outline: none; background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
 .focus-onboard .optlist .opt[role="radio"][aria-checked="true"]::before { border-color: var(--accent); background: var(--accent); box-shadow: inset 0 0 0 3px var(--surface); }
+/* An option whose line is a sentence (Goals' three ways to start): the line under its title at every width, so it never
+   squeezes the title to a word a line. */
+.focus-onboard .optlist .opt[role="radio"].opt-stacked { grid-template-columns: 16px minmax(0, 1fr); row-gap: 2px; padding-top: 10px; padding-bottom: 10px; }
+.focus-onboard .optlist .opt[role="radio"].opt-stacked::before { grid-row: 1 / span 2; }
+.focus-onboard .optlist .opt[role="radio"].opt-stacked > .hint { grid-column: 2; text-align: left; font-weight: 400; }
 .focus-onboard .optlist .opt:first-child { border-top-left-radius: 9px; border-top-right-radius: 9px; }
 .focus-onboard .optlist .opt:last-child { border-bottom-left-radius: 9px; border-bottom-right-radius: 9px; }
 @container app (max-width: 480px) {
