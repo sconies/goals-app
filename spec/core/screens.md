@@ -687,7 +687,7 @@ None written in its markup beyond the screen itself: it draws what it has.
 - `/workspace/new` (`Onboarding`): A workspace holds one organisation’s people, teams, goals and history. Setting one up takes four steps and about three minutes. Help: “Setting up a workspace” (`set-up`).
 - `/workspace/new/:step` (`Onboarding`): A workspace holds one organisation’s people, teams, goals and history. Setting one up takes four steps and about three minutes. Help: “Setting up a workspace” (`set-up`).
 
-- **Named parts:** “What’s this workspace for, and who are you?”, “Who’s on it?”, “What are you working towards?”, “What outcome are you after?”, “What feeds it?”
+- **Named parts:** “What’s this workspace for, and who are you?”, “Who’s on it?”, “What are you working towards?”, “What outcome are you after?”
 - **Main action:** Set up a workspace, one question a screen.
 - **Primary buttons in its markup:** none written as plain text
 - **AI tools:** none, on purpose: Setting up a new workspace happens before there is a token for it.

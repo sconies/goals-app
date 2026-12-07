@@ -207,6 +207,10 @@ const limitCell = (g: GoalCard) => (g.bound === 'between' ? `${(g.lower ?? '').t
  * Today figure is the plan's start and, for a number goal, its baseline "as at" the day of set-up, so it is the goal's
  * number until its first check-in, as the forms promise (domain/baseline rule 2).
  */
+/** Set-up's outcome is optional (Lane, 7 Dec): one with nothing typed but its owner is left out, and the goals stand on
+    their own as top goals. */
+export const outcomeBlank = (g: GoalRow) => ![g.title, g.start, g.target, g.unit, g.definition ?? '', g.stages ?? '', g.limit ?? '', g.lower ?? ''].some((v) => String(v ?? '').trim());
+
 export function goalsTsv(d: Pick<SetupDraft, 'template' | 'me' | 'people' | 'outcome' | 'goals'>, today: Date) {
   if (startOf(d.template) !== 'own') return '';
   const people = [d.me, ...d.people];
@@ -218,11 +222,11 @@ export function goalsTsv(d: Pick<SetupDraft, 'template' | 'me' | 'people' | 'out
   const asAt = `As at set-up, ${AS_AT.format(today)}`;
   const row = (g: GoalRow, headline: boolean) => [
     g.title, '', person(g.owner, g.ownerEmail)?.email ?? '', g.owner.trim() || d.me.name.trim(), g.kind, g.kind === 'milestone' ? '' : g.unit, g.kind === 'metric' ? g.start : '', g.kind === 'metric' ? g.target : '',
-    g.plan ?? 'straight', g.kind === 'range' ? limitCell(g) : '', g.kind === 'range' ? g.bound ?? 'at most' : '', g.kind === 'range' ? g.margin ?? '' : '', g.kind === 'milestone' ? g.stages ?? '' : '', headline ? '' : d.outcome.title, headline ? 'north star' : 'team', '', '', g.kind === 'milestone' ? '' : g.definition ?? '',
+    g.plan ?? 'straight', g.kind === 'range' ? limitCell(g) : '', g.kind === 'range' ? g.bound ?? 'at most' : '', g.kind === 'range' ? g.margin ?? '' : '', g.kind === 'milestone' ? g.stages ?? '' : '', headline ? '' : outcomeBlank(d.outcome) ? '' : d.outcome.title, headline ? 'north star' : 'team', '', '', g.kind === 'milestone' ? '' : g.definition ?? '',
     g.kind === 'metric' && g.start.trim() ? asAt : '',
   ].map((v) => v.replace(/[\t\n]+/g, ' ')).join('\t');
   const goals = d.goals.filter((g) => g.title.trim());
-  return ['Goal\tTeam\tOwner email\tOwner\tType\tUnit\tStart\tTarget\tPlan\tLimit\tMust stay\tMargin\tStages\tFeeds into\tLevel\tEffect\tSource\tDefinition\tBaseline period', row(d.outcome, true), ...goals.map((g) => row(g, false))].join('\n');
+  return ['Goal\tTeam\tOwner email\tOwner\tType\tUnit\tStart\tTarget\tPlan\tLimit\tMust stay\tMargin\tStages\tFeeds into\tLevel\tEffect\tSource\tDefinition\tBaseline period', ...(outcomeBlank(d.outcome) ? [] : [row(d.outcome, true)]), ...goals.map((g) => row(g, false))].join('\n');
 }
 
 /** When a workspace was last made here. Making it opens that workspace, which can draw this screen again at the step it was
@@ -329,18 +333,23 @@ export function Onboarding({ onClose }: { onClose?: () => void }) {
   };
   // A card's questions wait for their answers before Continue (2.10), as the form's do.
   const clean = (e: ReturnType<typeof goalErr>, g?: GoalRow) => !e.title && !e.start && !e.target && !e.limit && !e.lower && !(g && unanswered(cardChecks(g), g.answers).length);
-  const outcomeOk = clean(goalErr(d.outcome, true), d.outcome) && !goalIssue(2);
+  // The outcome is optional (Lane, 7 Dec): left empty, the goals start at row 2 of the sheet set-up writes, not 3.
+  const noOutcome = outcomeBlank(d.outcome);
+  const firstGoalRow = noOutcome ? 2 : 3;
+  const outcomeOk = noOutcome || (clean(goalErr(d.outcome, true), d.outcome) && !goalIssue(2));
+  const nothingTyped = noOutcome && !d.goals.some((g) => g.title.trim());
   const goalsOk = d.goals.every((g) => !g.title.trim() || clean(goalErr(g), g)) && !issues('Goals').length;
   const ok: Record<SetupStep, boolean> = {
     workspace: !nameIssue && /^\d{4}-\d{2}-\d{2}$/.test(d.startDate) && !meErr.name && !meErr.email && !meErr.team,
     people: !issues('People').length && !rowsOf.some(teamTypo),
-    goals: start === 'later' || (start === 'file' ? fromFile : outcomeOk && goalsOk),
+    goals: start === 'later' || (start === 'file' ? fromFile : !nothingTyped && outcomeOk && goalsOk),
     check: !result.issues.length && !fileGroups.some((g) => g.level === 'check'),
   };
   const problem: Record<SetupStep, string> = {
     workspace: nameIssue ?? (/^\d{4}-\d{2}-\d{2}$/.test(d.startDate) ? '' : 'Pick the month the goal year starts.'),
     people: 'Fix the rows marked in red, or clear them.',
     goals: start === 'file' ? 'Choose a spreadsheet, or another way to start.'
+      : nothingTyped ? 'Add the outcome or a goal, or choose Later.'
       : !outcomeOk ? goalIssue(2) ?? (unanswered(cardChecks(d.outcome), d.outcome.answers).length ? 'Answer the question above.' : '')
       : d.goals.some((g) => g.title.trim() && clean(goalErr(g)) && unanswered(cardChecks(g), g.answers).length) && d.goals.every((g) => !g.title.trim() || clean(goalErr(g))) ? 'Answer the questions above.' : 'Fix the goals marked in red, or remove them.',
     check: fileGroups.length ? settleLine(fileGroups, d.fileName ?? 'your spreadsheet') : result.issues[0]?.message ?? '',
@@ -358,7 +367,7 @@ export function Onboarding({ onClose }: { onClose?: () => void }) {
   // Where this address may go: a step whose earlier answers are missing goes to the first such step, its errors not yet
   // shown (rule S1); /workspace/new goes to the draft's step.
   const at: SetupStep | null = isSetupStep(slug) ? slug : null;
-  const gap = firstUnfilled({ name: d.name, me, start: d.template, goals: d.outcome.title.trim() ? 1 : 0, file: !!d.fileTables?.goals?.length });
+  const gap = firstUnfilled({ name: d.name, me, start: d.template, goals: (d.outcome.title.trim() ? 1 : 0) + d.goals.filter((g) => g.title.trim()).length, file: !!d.fileTables?.goals?.length });
   const want = at ?? draftStep(d);
   const goesTo = gap && SETUP_STEPS.indexOf(gap) < SETUP_STEPS.indexOf(want) ? gap : want;
   const idx = SETUP_STEPS.indexOf(goesTo);
@@ -603,24 +612,24 @@ export function Onboarding({ onClose }: { onClose?: () => void }) {
             </div>
             {/* Set-up offers no example goals (Lane, 11 Nov): a workspace begins with real goals or none (2.6). */}
             <div className="optlist" role="radiogroup" aria-label="How to start">
-              {startOpt('own', 'Add your own', 'The outcome you’re after and the goals that feed it, typed here. Each field shows an example of what goes in it.')}
+              {startOpt('own', 'Add your own', 'Up to four goals, typed here, and the outcome they feed if you have one. Each field shows an example of what goes in it.')}
               {startOpt('file', 'Import a spreadsheet', 'Goals, and the people who own them, from Faro’s template or a workbook exported from another workspace. You see every row before it’s kept.')}
               {startOpt('later', 'Later', 'Finish with no goals. Each owner adds theirs from New goal, and nothing is due until they do.')}
             </div>
             {start === 'own' && (
               <>
                 <div className="stack" style={{ gap: 'var(--s1)' }}>
-                  <h2 className="qtitle">What outcome are you after?</h2>
-                  <span className="hint">The one number that says whether this year worked. Everything else feeds it.</span>
+                  <h2 className="qtitle">What outcome are you after? <span className="hint">optional</span></h2>
+                  <span className="hint">The one number that says whether this year worked. Leave it empty to start with your goals on their own.</span>
                 </div>
                 <SetupGoalFields g={d.outcome} owners={owners} onChange={(p) => set({ outcome: { ...d.outcome, ...p } })} issue={tried ? goalIssue(2) : undefined} errors={tried ? goalErr(d.outcome, true) : undefined} headline startDate={d.startDate} />
                 <div className="stack" style={{ gap: 'var(--s1)' }}>
-                  <h2 className="qtitle">What feeds it?</h2>
-                  <span className="hint">Up to four goals that move {d.outcome.title.trim() ? `“${d.outcome.title.trim()}”` : 'it'}, each with an owner who checks in weekly. You can leave this empty.</span>
+                  <h2 className="qtitle">{noOutcome ? 'Your goals' : 'What feeds it?'}</h2>
+                  <span className="hint">{noOutcome ? 'Up to four goals, each with an owner who checks in weekly.' : `Up to four goals that move ${d.outcome.title.trim() ? `“${d.outcome.title.trim()}”` : 'it'}, each with an owner who checks in weekly. You can leave this empty.`}</span>
                 </div>
                 {d.goals.map((g, i) => (
                   <div key={i} className="goalcard">
-                    <SetupGoalFields g={g} owners={owners} ownerHint={i === 0 ? 'Give a teammate one, so they have something to check in on. You can leave it for now.' : undefined} onChange={(p) => updateGoal(i, p)} issue={tried ? goalIssue(i + 3) : undefined} errors={tried && g.title.trim() ? goalErr(g) : undefined} week={currentWeek({ startDate: d.startDate, weeks: yearWeeks(d.startDate) } as Cycle, setup.today)} weeks={yearWeeks(d.startDate)} startDate={d.startDate} />
+                    <SetupGoalFields g={g} owners={owners} ownerHint={i === 0 ? 'Give a teammate one, so they have something to check in on. You can leave it for now.' : undefined} onChange={(p) => updateGoal(i, p)} issue={tried ? goalIssue(i + firstGoalRow) : undefined} errors={tried && g.title.trim() ? goalErr(g) : undefined} week={currentWeek({ startDate: d.startDate, weeks: yearWeeks(d.startDate) } as Cycle, setup.today)} weeks={yearWeeks(d.startDate)} startDate={d.startDate} />
                     <button type="button" className="linkish tap" onClick={() => { setRemoved({ goal: g, at: i }); set({ goals: d.goals.filter((_, k) => k !== i) }); }}>Remove this goal</button>
                   </div>
                 ))}

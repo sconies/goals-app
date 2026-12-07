@@ -27,6 +27,16 @@ export interface NewsEntry {
 
 export const WHATS_NEW: NewsEntry[] = [
   {
+    id: 'setup-outcome-optional',
+    date: '2026-12-07',
+    title: 'Set up a workspace without an outcome',
+    points: [
+      'In set-up, Add your own no longer needs an outcome. Leave it empty and the goals you type start on their own, as top goals; add an outcome above them later from New goal.',
+      'It needs the outcome or at least one goal. To start with none, choose Later.',
+    ],
+    articles: ['set-up'],
+  },
+  {
     id: 'colours-mean-status',
     date: '2026-11-21',
     title: 'Red means off track, and only that',

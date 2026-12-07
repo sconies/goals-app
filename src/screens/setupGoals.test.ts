@@ -2,7 +2,7 @@
 /* Set-up's goals, as the importer reads them (deep dive, 15 Nov, items 3, 4 and 6). */
 import { buildWorkspace } from '../domain/importer';
 import { baselineShown } from '../domain/baseline';
-import { goalsTsv } from './Onboarding';
+import { goalsTsv, outcomeBlank } from './Onboarding';
 
 const NOW = new Date('2026-11-15T10:00:00Z');
 const person = (name: string, email: string, team: string, admin = false) => ({ name, email, title: '', team, admin });
@@ -44,5 +44,17 @@ describe('set-up’s goals', () => {
   it('keep a range goal between two limits when set-up is given both (item 6)', () => {
     const g = built().goals.find((x) => x.title === 'Error rate in a safe band')!;
     expect(g.kind === 'range' && g.range).toMatchObject({ bound: 'between', lower: 1, limit: 5 });
+  });
+
+  it('leave the outcome out when nothing but its owner is typed: the goals are top goals on their own (Lane, 7 Dec)', () => {
+    const noOutcome = { ...draft, outcome: { title: '', kind: 'metric' as const, unit: '', start: '', target: '', owner: 'Grace Achterberg' } };
+    expect(outcomeBlank(noOutcome.outcome)).toBe(true);
+    expect(outcomeBlank(draft.outcome)).toBe(false);
+    const tsv = goalsTsv(noOutcome, NOW);
+    expect(tsv.split('\n')).toHaveLength(3);
+    const r = buildWorkspace({ name: 'Throwaway', startDate: '2025-12-29', reviewDay: 3, people: peopleTsv, goals: tsv, now: NOW, idSuffix: 't' });
+    expect(r.groups.filter((g) => g.level === 'must')).toEqual([]);
+    expect(r.snapshot.goals.map((g) => g.title).sort()).toEqual(['Error rate in a safe band', 'Faster support replies']);
+    expect(r.snapshot.goals.every((g) => !g.parentId)).toBe(true);
   });
 });
