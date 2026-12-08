@@ -55,6 +55,8 @@ Added 18 Nov: one line for each item not yet built, with its state. The full tex
 | DR8 | One verb for each kind of ask everywhere (Answer a question; Decide or help), and "Mark done" for "Done?" (review M5, L1) | S | Proposed, not approved (design review, 21 Nov) |
 | DR9 | Phone: ask cards and map nodes wrap instead of cutting the key words off; the top bar names the workspace (review M6) | S | Proposed, not approved (design review, 21 Nov) |
 | DR10 | Find gives focus back to what opened it when it closes (WCAG 2.4.3), and its input shows the focus ring (design review A1, A2) | S | Built (PR #603; approved by Lane, 21 Nov) |
+| DR11 | The chart's own labels collide on about 18 goals at 1440 and 22 at 390 ("Target N%" with "Higher is better"; "likely N · gap" with "N pts behind plan"); examples in the reviewer's log on `build-reviews` | S | Proposed, not approved (build reviewer, 22 Nov) |
+| JS | Milestone stages tracked by work tickets (Jira first): a stage links to an epic or a saved search, its tickets' progress is a second opinion beside the owner's call, and a stage due soon with little done is flagged. A work-tracker port with a demo source; the real Jira adapter is the internal platform's | M | idea (Lane, 30 Nov) |
 
 ## Bugs found by the drill (15 Nov)
 
@@ -173,6 +175,12 @@ Moved out of the build so the tracks reach item 11 sooner. Not built in Faro; th
 
 ## Ideas, not yet placed
 
+- **JS, milestone stages tracked by work tickets (Lane, 30 Nov).** A milestone goal's stages (`Stage`: name and due week) are today only what the owner reports each week: done, or the week they now expect it. Lane's idea: tie a stage to Jira tickets so its progress is tracked. Planning's sketch, not yet grilled:
+  - **Shape:** a stage links to an epic, a label or a saved search. Faro reads how many of its tickets are done (and, optionally, their estimate), and shows "14 of 20 tickets done" beside the stage.
+  - **The rule, as with metrics:** status stays the owner's call, and the tickets are a second opinion. A stage due within two weeks with less than half its tickets done would be flagged like a metric goal behind plan, and the owner says why or gives a new week. All tickets closed suggests "done"; the owner confirms. The threshold numbers are a product call for Lane.
+  - **How it's built:** a module with its own switch ("Work tracking"), a work-source port shaped like the metric library's number source (`src/modules/metrics/source.ts`) with a contract test, and a demo source. Tool-neutral on purpose: Jira first, but Linear or Azure Boards would be other adapters. The real Jira adapter needs a server and a token, so it's the internal platform's, written into the spec as a requirement.
+  - **Not in it:** two-way sync (creating tickets from Faro, or Jira closing stages by itself).
+  - **Effort:** M (about one release): the module, the stage link in goal edit, the stage row's reading, the flag rule, MCP and import columns, spec, conformance and a rebuild stage.
 - Team streaks with a grace week, never loss-framed (product review, 8 Nov).
 - Positive-only spotlights: best comeback, best early warning, most improved (product review, 8 Nov).
 - (Placed 13 Nov as R4's part 4, "A leader's week": `docs/design/round-4/portfolio/spec.md`.) A VP portfolio view: what moved across the division this week, forecast movers, quietly stale goals, teams overloaded with red (product review, 8 Nov).
