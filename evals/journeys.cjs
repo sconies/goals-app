@@ -837,7 +837,7 @@ journey('U11', ['ONBOARDING', 'IDENTITY', 'DEMO-MODE', 'CHANGE-LOG'], 'Real app:
   h.set('attention', starts.length === 3 && /Add your own/.test(starts[0]) && /Import a spreadsheet/.test(starts[1]) && /Later/.test(starts[2]) && await p.getByRole('radio', { name: /Add your own/ }).getAttribute('aria-checked') === 'true', 'the goals step’s ways to start: ' + starts.map((x) => x.split('\n')[0]).join(' | '));
   await see(p, 'What outcome are you after?');
   if ((await p.getByLabel('Outcome', { exact: true }).inputValue()) !== '') fail('the outcome starts filled in: there are no example goals');
-  await see(p, 'What feeds it?');
+  await see(p, 'Your goals');
   await typeSetupGoals(p, ['Weekly active users', '1200', '2000', 'users'], [['New users activated in week one', '35', '50', '%'], ['Time to first value', '20', '8', 'min'], ['Weekly retention', '55', '65', '%']]);
   await h.checkpoint('goals');
   await h.click(p.getByRole('button', { name: 'Next: check' }));
@@ -4421,7 +4421,7 @@ journey('U86', ['DAY-ONE', 'ONBOARDING'], 'Day one is true for both: set up a wo
   await p.getByLabel('Person 1: email').fill('ben.ortiz@example.com');
   await h.click(p.getByRole('button', { name: 'Next: goals' }));
   await see(p, 'What outcome are you after?');
-  await see(p, 'What feeds it?');
+  await see(p, 'Your goals');
   // Set-up has no example goals (ST2): the outcome and three goals feeding it are typed.
   await typeSetupGoals(p, ['Weekly active users', '1200', '2000', 'users'], [['New users activated in week one', '35', '50', '%'], ['Time to first value', '20', '8', 'min'], ['Weekly retention', '55', '65', '%']]);
   // A goal card nobody had touched starts owned by whoever sets up (and can be left with no owner): give Ben the first and

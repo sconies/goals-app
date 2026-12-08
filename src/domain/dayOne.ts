@@ -35,7 +35,7 @@ export function workspaceStepProblem(a: Pick<SetupAnswers, 'name' | 'me'>): bool
 
 /**
  * Rule S1. The first step whose required answers are missing or refused: `workspace` (a name the names rule takes, and
- * you, with a real email: `workspaceStepProblem`), else `goals` (no goal
+ * you, with a real email: `workspaceStepProblem`), else `goals` (no outcome and no goal
  * added, or "Import a spreadsheet" with no file read; "Later" needs nothing), else null. A later step's address opened
  * before then goes to it.
  */
